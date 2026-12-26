@@ -1,0 +1,8 @@
+/* Placeholder styles. Design tokens arrive in Phase 2. */
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #14181f;
+  background: #ffffff;
+}
