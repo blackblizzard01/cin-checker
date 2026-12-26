@@ -36,6 +36,16 @@ export function cleanToken(token: string): string {
   return s.toUpperCase().replace(INNER_SEPARATORS, '')
 }
 
+// Swaps one number in the pasted text for its corrected form and leaves the rest as typed.
+export function applyFix(text: string, line: number, original: string, fix: string): string {
+  // The capture group keeps each line break, so \r\n endings survive the round trip.
+  const pieces = text.split(/(\r\n|\r|\n)/)
+  const index = (line - 1) * 2
+  if (index < 0 || index >= pieces.length || !pieces[index].includes(original)) return text
+  pieces[index] = pieces[index].replace(original, fix)
+  return pieces.join('')
+}
+
 export function parseInput(text: string): ParsedInput {
   const entries: Entry[] = []
   const lines = text.split(/\r\n|\r|\n/)

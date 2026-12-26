@@ -114,20 +114,8 @@ function checkNumber(n: string, currentYear: number): Outcome {
     }
   }
 
-  const loose = CIN_LOOSE.exec(n)
-  if (loose) return checkCin(n, loose.slice(1), currentYear)
-
-  // Right length but the loose pattern failed: a letter is where a digit should be, or the
-  // reverse. Cut at the fixed positions so each part can say what is wrong with it.
-  if (n.length === CIN_LENGTH) {
-    const parts: string[] = []
-    let at = 0
-    for (const length of CIN_PART_LENGTHS) {
-      parts.push(n.slice(at, at + length))
-      at += length
-    }
-    return checkCin(n, parts, currentYear)
-  }
+  const parts = splitCin(n)
+  if (parts) return checkCin(n, parts, currentYear)
 
   if (LLPIN_MIXUP.test(n)) {
     const problems: Problem[] = []
@@ -148,6 +136,27 @@ function checkNumber(n: string, currentYear: number): Outcome {
   }
 
   return notRecognised(NOT_RECOGNISED)
+}
+
+// The six parts of a CIN, in order, even when one is too short or too long.
+// Null when the text is not CIN-shaped. The page uses this for the breakdown too.
+export function splitCin(n: string): string[] | null {
+  const loose = CIN_LOOSE.exec(n)
+  if (loose) return loose.slice(1)
+
+  // Right length but the loose pattern failed: a letter is where a digit should be, or the
+  // reverse. Cut at the fixed positions so each part can say what is wrong with it.
+  if (n.length === CIN_LENGTH) {
+    const parts: string[] = []
+    let at = 0
+    for (const length of CIN_PART_LENGTHS) {
+      parts.push(n.slice(at, at + length))
+      at += length
+    }
+    return parts
+  }
+
+  return null
 }
 
 function checkCin(n: string, parts: string[], currentYear: number): Outcome {

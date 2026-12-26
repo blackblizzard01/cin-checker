@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanToken, MAX_ROWS, parseInput } from './parse'
+import { applyFix, cleanToken, MAX_ROWS, parseInput } from './parse'
 
 describe('cleanToken', () => {
   it('trims and uppercases', () => {
@@ -35,6 +35,20 @@ describe('cleanToken', () => {
 
   it('does not swap O for 0 or I for 1', () => {
     expect(cleanToken('L17110MH1973PLCO19786')).toBe('L17110MH1973PLCO19786')
+  })
+})
+
+describe('applyFix', () => {
+  it('replaces only the number on that line and keeps line endings', () => {
+    const text = 'AAA-1234\r\n1. L17110MH1973PLCO19786, AAA-1234\r\nL17110MH1973PLCO19786'
+    expect(applyFix(text, 2, 'L17110MH1973PLCO19786', 'L17110MH1973PLC019786')).toBe(
+      'AAA-1234\r\n1. L17110MH1973PLC019786, AAA-1234\r\nL17110MH1973PLCO19786',
+    )
+  })
+
+  it('leaves the text alone if the line has changed', () => {
+    expect(applyFix('AAA-1234', 1, 'BBB-123', 'BBB-1230')).toBe('AAA-1234')
+    expect(applyFix('AAA-1234', 5, 'AAA-1234', 'x')).toBe('AAA-1234')
   })
 })
 
