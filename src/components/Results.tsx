@@ -69,7 +69,8 @@ export function Results({ output, onFix }: Props) {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = 'cin-check.csv'
+    // Dated so repeat downloads don't overwrite each other.
+    link.download = `cin-check-${new Date().toISOString().slice(0, 10)}.csv`
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 0)
   }
@@ -169,9 +170,13 @@ function ResultTable({ rows, isOpen, onToggle, onFix }: ListProps) {
   }
 
   return (
+    <div className="table-frame">
     <table className="result-table">
       <thead>
         <tr>
+          <th scope="col" className="cell-line">
+            Line
+          </th>
           <th scope="col">Number</th>
           <th scope="col">Result</th>
           <th scope="col">Company or LLP</th>
@@ -191,8 +196,9 @@ function ResultTable({ rows, isOpen, onToggle, onFix }: ListProps) {
                 className={`result-row${open ? ' is-open' : ''}${row.kind === 'unknown' ? '' : ' is-clickable'}`}
                 onClick={(e) => rowClick(e, row)}
               >
+                <td className="cell-line num">{format(row.line)}</td>
                 <td className="cell-number">
-                  <RowHead row={row} open={open} onToggle={onToggle} onFix={onFix} />
+                  <RowHead row={row} open={open} onToggle={onToggle} onFix={onFix} showLine={false} />
                 </td>
                 <td>
                   <VerdictBadge verdict={row.verdict} />
@@ -216,7 +222,7 @@ function ResultTable({ rows, isOpen, onToggle, onFix }: ListProps) {
               </tr>
               {open && (
                 <tr className="detail-row">
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     <Breakdown row={row} />
                   </td>
                 </tr>
@@ -226,6 +232,7 @@ function ResultTable({ rows, isOpen, onToggle, onFix }: ListProps) {
         })}
       </tbody>
     </table>
+    </div>
   )
 }
 
@@ -287,15 +294,16 @@ interface RowHeadProps {
   open: boolean
   onToggle: (row: CheckResult) => void
   onFix: (row: CheckResult, fix: string) => void
+  showLine?: boolean // the table has its own Line column
 }
 
 // The number, then its problems: always visible, never hidden behind a click.
-function RowHead({ row, open, onToggle, onFix }: RowHeadProps) {
+function RowHead({ row, open, onToggle, onFix, showLine = true }: RowHeadProps) {
   const offered = new Set<string>()
 
   return (
     <div className="row-head">
-      <span className="row-line">Line {format(row.line)}</span>
+      {showLine && <span className="row-line">Line {format(row.line)}</span>}
       {row.kind === 'unknown' ? (
         <span className="number-plain">
           <NumberText row={row} />

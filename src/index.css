@@ -45,6 +45,8 @@
   --radius: 12px;
   --radius-pill: 999px;
   --tap: 44px;
+  /* Soft lift, like the panels on filesure.in */
+  --shadow: 0 1px 2px rgba(27, 33, 51, 0.04), 0 8px 24px rgba(27, 33, 51, 0.06);
 
   color-scheme: light;
 }
@@ -140,8 +142,9 @@ textarea {
 
 .wordmark {
   font-weight: 700;
-  font-size: var(--fs-16);
-  letter-spacing: -0.01em;
+  font-size: var(--fs-20);
+  letter-spacing: -0.02em;
+  color: var(--accent);
 }
 
 .header-tag {
@@ -175,6 +178,10 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+.accent {
+  color: var(--accent); /* 5.1:1 on white, and h1 is large text */
+}
+
 .lede {
   margin-top: var(--s2);
   color: var(--muted);
@@ -185,12 +192,13 @@ h1 {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--bg);
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
 .input-card:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-tint);
+  box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow);
 }
 
 .input-bar {
@@ -365,6 +373,11 @@ h1 {
 
 .example {
   margin-top: var(--s8);
+}
+
+.example .breakdown {
+  background: var(--bg);
+  box-shadow: var(--shadow);
 }
 
 .breakdown {
@@ -743,15 +756,34 @@ h1 {
 
 /* Table (wide screens) */
 
+.table-frame {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
 .result-table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--fs-14);
 }
 
+.result-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.result-table .cell-line {
+  width: 3.5rem;
+  color: var(--muted);
+  text-align: right;
+}
+
 .result-table th {
-  padding: var(--s2) var(--s3);
-  border-bottom: 1px solid var(--border-strong);
+  padding: var(--s3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   color: var(--muted);
   font-weight: 500;
   text-align: left;
@@ -765,11 +797,11 @@ h1 {
 }
 
 .result-table td:not(.cell-number) {
-  padding-top: calc(var(--s3) + 30px); /* line up with the number, below the "Line" label */
+  padding-top: calc(var(--s3) + 11px); /* centre on the 44px number button */
 }
 
 .result-table .cell-number {
-  width: 40%;
+  width: 30%;
 }
 
 .result-row.is-clickable {
@@ -820,6 +852,7 @@ h1 {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
+  box-shadow: var(--shadow);
 }
 
 .card.is-open {

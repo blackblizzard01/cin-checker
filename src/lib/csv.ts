@@ -3,36 +3,48 @@
 import type { CheckResult } from './check'
 import { rowFields, VERDICT_LABELS } from './fields'
 
+// Ordered for a person reading the sheet: what it is, then what is wrong, then the details.
 const HEADERS = [
   'Line',
-  'Input',
   'Number',
   'Result',
+  'Problems',
+  'Suggested fix',
+  'Same as line',
   'Company or LLP',
   'Listed',
   'State',
   'Registrar',
   'Year',
   'Company type',
-  'Problems',
-  'Same as line',
+  'Industry code (NIC)',
+  'State code',
+  'Type code',
+  'Registration number',
+  'As pasted',
 ]
 
 function values(row: CheckResult): string[] {
   const f = rowFields(row)
+  const d = row.decoded
   return [
     String(row.line),
-    row.original,
     row.display,
     VERDICT_LABELS[row.verdict],
+    row.problems.map((p) => p.message).join(' | '),
+    row.problems.find((p) => p.fix)?.fix ?? '',
+    row.duplicateOf === null ? '' : String(row.duplicateOf),
     f.kind,
     f.listed,
     f.state,
     f.registrar,
     f.year,
     f.typeFull,
-    row.problems.map((p) => p.message).join(' '),
-    row.duplicateOf === null ? '' : String(row.duplicateOf),
+    d.industry ?? '',
+    d.state?.code ?? '',
+    d.type?.code ?? '',
+    d.registration ?? '',
+    row.original,
   ]
 }
 

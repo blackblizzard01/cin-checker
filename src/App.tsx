@@ -59,7 +59,9 @@ function App() {
 
       <main className="wrap">
         <div className="intro">
-          <h1>Check CINs and LLPINs</h1>
+          <h1>
+            Check CINs and LLPINs, <span className="accent">part by part.</span>
+          </h1>
           <p className="lede">Paste company or LLP numbers to see what each part means and catch typos.</p>
         </div>
 
