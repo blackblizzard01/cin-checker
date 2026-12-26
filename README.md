@@ -77,4 +77,7 @@ Verdicts pair colour with an icon and a word. Text meets WCAG AA contrast: FileS
 
 ## Built with AI
 
-Written with Claude Code (Anthropic). I wrote the rules in `CIN_SPEC.md` and the plan in `BUILDPLAN.md`, then built it phase by phase, reviewing and testing each phase on a laptop and a phone. The unedited chats are in [`ai-chats/`](ai-chats/).
+Written with Claude Code (Anthropic). I wrote the rules in `CIN_SPEC.md` and the plan in `BUILDPLAN.md`, then built it phase by phase, reviewing and testing each phase on a laptop and a phone. The unedited chats are in [`ai-chats/`](ai-chats/):
+
+- [`claude-code-chat.txt`](ai-chats/claude-code-chat.txt): the Claude Code session that built the app
+- [`claude-web-chat.md`](ai-chats/claude-web-chat.md): the claude.ai chat used alongside it. Share link: https://claude.ai/share/23e9f4cb-5ba3-4a99-ac0d-a75e8c99ced3
