@@ -128,7 +128,11 @@ Silent and harmless:
 
 Never silent: do not swap O/0 or I/1. Report the problem and offer the fix: "Position 16 is the letter O. Did you mean zero?" with a button that applies it. Offer the fix only if the corrected number is `valid` or `check`.
 
-Duplicates: keep every row in input order and mark later ones "Same as line N".
+Numbering: number the results 1, 2, 3 in input order, one per number found. Blank lines are skipped and do not use up a number, so the last number always matches the "checked" count. A line holding several numbers gives each its own number. Filtering the list does not renumber it.
+
+Duplicates: keep every row in input order and mark later ones "Same as number N", using that numbering.
+
+Fixes: a fix button must correct that exact number in the input box, even when there are blank lines or several numbers on one line.
 
 ## 8. Error messages
 

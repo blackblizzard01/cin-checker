@@ -12,19 +12,19 @@ describe('cleanToken', () => {
   })
 
   it('removes zero-width and non-breaking spaces', () => {
-    expect(cleanToken('​L17110MH1973 PLC019786﻿')).toBe('L17110MH1973PLC019786')
+    expect(cleanToken('\u200BL17110MH1973\u00A0PLC019786\uFEFF')).toBe('L17110MH1973PLC019786')
   })
 
   it('removes wrapping quotes', () => {
     expect(cleanToken('"L17110MH1973PLC019786"')).toBe('L17110MH1973PLC019786')
-    expect(cleanToken('“AAA-1234”')).toBe('AAA1234')
+    expect(cleanToken('\u201CAAA-1234\u201D')).toBe('AAA1234')
   })
 
   it('removes list markers followed by a space', () => {
     expect(cleanToken('1. L17110MH1973PLC019786')).toBe('L17110MH1973PLC019786')
     expect(cleanToken('2) AAA-1234')).toBe('AAA1234')
     expect(cleanToken('- AAA-1234')).toBe('AAA1234')
-    expect(cleanToken('• AAA-1234')).toBe('AAA1234')
+    expect(cleanToken('\u2022 AAA-1234')).toBe('AAA1234')
   })
 
   it('removes a leading CIN: or LLPIN: label', () => {
@@ -39,16 +39,27 @@ describe('cleanToken', () => {
 })
 
 describe('applyFix', () => {
+  const BAD = 'L17110MH1973PLCO19786'
+  const GOOD = 'L17110MH1973PLC019786'
+
   it('replaces only the number on that line and keeps line endings', () => {
-    const text = 'AAA-1234\r\n1. L17110MH1973PLCO19786, AAA-1234\r\nL17110MH1973PLCO19786'
-    expect(applyFix(text, 2, 'L17110MH1973PLCO19786', 'L17110MH1973PLC019786')).toBe(
-      'AAA-1234\r\n1. L17110MH1973PLC019786, AAA-1234\r\nL17110MH1973PLCO19786',
-    )
+    const text = `AAA-1234\r\n1. ${BAD}, AAA-1234\r\n${BAD}`
+    expect(applyFix(text, 2, 0, BAD, GOOD)).toBe(`AAA-1234\r\n1. ${GOOD}, AAA-1234\r\n${BAD}`)
   })
 
-  it('leaves the text alone if the line has changed', () => {
-    expect(applyFix('AAA-1234', 1, 'BBB-123', 'BBB-1230')).toBe('AAA-1234')
-    expect(applyFix('AAA-1234', 5, 'AAA-1234', 'x')).toBe('AAA-1234')
+  it('finds the right line when there are blank lines', () => {
+    expect(applyFix(`AAA-1234\n\n\n${BAD}`, 4, 0, BAD, GOOD)).toBe(`AAA-1234\n\n\n${GOOD}`)
+  })
+
+  it('fixes the right cell when one line holds the same number twice', () => {
+    expect(applyFix(`${BAD}, AAA-1234;${BAD}`, 1, 2, BAD, GOOD)).toBe(`${BAD}, AAA-1234;${GOOD}`)
+    expect(applyFix(`${BAD}\t${BAD}`, 1, 0, BAD, GOOD)).toBe(`${GOOD}\t${BAD}`)
+  })
+
+  it('leaves the text alone if the box has changed', () => {
+    expect(applyFix('AAA-1234', 1, 0, 'BBB-123', 'BBB-1230')).toBe('AAA-1234')
+    expect(applyFix('AAA-1234', 5, 0, 'AAA-1234', 'x')).toBe('AAA-1234')
+    expect(applyFix('AAA-1234', 1, 3, 'AAA-1234', 'x')).toBe('AAA-1234')
   })
 })
 
@@ -58,21 +69,21 @@ describe('parseInput', () => {
     expect(parseInput('\n  \n\t\n').entries).toEqual([])
   })
 
-  it('keeps the original line number and skips blank lines', () => {
+  it('numbers results 1, 2, 3 with no gaps for blank lines, and remembers where each sits', () => {
     const { entries } = parseInput('L17110MH1973PLC019786\n\n  AAA-1234  ')
     expect(entries).toEqual([
-      { line: 1, original: 'L17110MH1973PLC019786', cleaned: 'L17110MH1973PLC019786' },
-      { line: 3, original: 'AAA-1234', cleaned: 'AAA1234' },
+      { index: 1, line: 1, column: 0, original: 'L17110MH1973PLC019786', cleaned: 'L17110MH1973PLC019786' },
+      { index: 2, line: 3, column: 0, original: 'AAA-1234', cleaned: 'AAA1234' },
     ])
   })
 
   it('splits a pasted spreadsheet row on tabs, commas and semicolons', () => {
     const { entries } = parseInput('L17110MH1973PLC019786\tAAA-1234,BBB-2345;\r\nCCC-3456,')
-    expect(entries.map((e) => [e.line, e.cleaned])).toEqual([
-      [1, 'L17110MH1973PLC019786'],
-      [1, 'AAA1234'],
-      [1, 'BBB2345'],
-      [2, 'CCC3456'],
+    expect(entries.map((e) => [e.index, e.line, e.column, e.cleaned])).toEqual([
+      [1, 1, 0, 'L17110MH1973PLC019786'],
+      [2, 1, 1, 'AAA1234'],
+      [3, 1, 2, 'BBB2345'],
+      [4, 2, 0, 'CCC3456'],
     ])
   })
 

@@ -5,12 +5,12 @@ import { rowFields, VERDICT_LABELS } from './fields'
 
 // Ordered for a person reading the sheet: what it is, then what is wrong, then the details.
 const HEADERS = [
-  'Line',
+  'No.',
   'Number',
   'Result',
   'Problems',
   'Suggested fix',
-  'Same as line',
+  'Same as number',
   'Company or LLP',
   'Listed',
   'State',
@@ -28,7 +28,7 @@ function values(row: CheckResult): string[] {
   const f = rowFields(row)
   const d = row.decoded
   return [
-    String(row.line),
+    String(row.index),
     row.display,
     VERDICT_LABELS[row.verdict],
     row.problems.map((p) => p.message).join(' | '),

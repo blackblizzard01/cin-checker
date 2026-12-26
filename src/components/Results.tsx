@@ -46,7 +46,7 @@ export function Results({ output, onFix }: Props) {
   const visible = filtered.slice(0, limit)
   const nothingRecognised = rows.every((row) => row.kind === 'unknown')
 
-  const keyOf = (row: CheckResult) => `${row.line}:${row.cleaned}`
+  const keyOf = (row: CheckResult) => `${row.index}:${row.cleaned}`
   // A single number opens on its own; after that the person decides.
   const isOpen = (row: CheckResult) => selected === keyOf(row) || (rows.length === 1 && selected === null)
   const toggle = (row: CheckResult) => setSelected(isOpen(row) ? '' : keyOf(row))
@@ -82,13 +82,13 @@ export function Results({ output, onFix }: Props) {
   function fixAndKeepFocus(row: CheckResult, fix: string) {
     onFix(row, fix)
     requestAnimationFrame(() => {
-      document.querySelector<HTMLButtonElement>(`.number-button[data-line="${row.line}"]`)?.focus()
+      document.querySelector<HTMLButtonElement>(`.number-button[data-index="${row.index}"]`)?.focus()
     })
   }
 
   function download() {
     // The byte-order mark makes Excel read the file as UTF-8.
-    const blob = new Blob(['﻿' + toCsv(rows)], { type: 'text/csv;charset=utf-8' })
+    const blob = new Blob(['\uFEFF' + toCsv(rows)], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -203,7 +203,7 @@ function ResultTable({ rows, isOpen, onToggle, onFix }: ListProps) {
       <thead>
         <tr>
           <th scope="col" className="cell-line">
-            Line
+            No.
           </th>
           <th scope="col">Number</th>
           <th scope="col">Result</th>
@@ -219,12 +219,12 @@ function ResultTable({ rows, isOpen, onToggle, onFix }: ListProps) {
           const f = rowFields(row)
           const open = isOpen(row)
           return (
-            <Fragment key={`${row.line}:${row.original}:${row.cleaned}`}>
+            <Fragment key={row.index}>
               <tr
                 className={`result-row${open ? ' is-open' : ''}${row.kind === 'unknown' ? '' : ' is-clickable'}`}
                 onClick={(e) => rowClick(e, row)}
               >
-                <td className="cell-line num">{format(row.line)}</td>
+                <td className="cell-line num">{format(row.index)}</td>
                 <td className="cell-number">
                   <RowHead row={row} open={open} onToggle={onToggle} onFix={onFix} showLine={false} />
                 </td>
@@ -271,7 +271,7 @@ function ResultCards({ rows, isOpen, onToggle, onFix }: ListProps) {
         const f = rowFields(row)
         const open = isOpen(row)
         return (
-          <li key={`${row.line}:${row.original}:${row.cleaned}`} className={`card${open ? ' is-open' : ''}`}>
+          <li key={row.index} className={`card${open ? ' is-open' : ''}`}>
             <div className="card-top">
               <RowHead row={row} open={open} onToggle={onToggle} onFix={onFix} />
               <VerdictBadge verdict={row.verdict} />
@@ -322,7 +322,7 @@ interface RowHeadProps {
   open: boolean
   onToggle: (row: CheckResult) => void
   onFix: (row: CheckResult, fix: string) => void
-  showLine?: boolean // the table has its own Line column
+  showLine?: boolean // the table has its own No. column
 }
 
 // The number, then its problems: always visible, never hidden behind a click.
@@ -331,7 +331,7 @@ function RowHead({ row, open, onToggle, onFix, showLine = true }: RowHeadProps) 
 
   return (
     <div className="row-head">
-      {showLine && <span className="row-line">Line {format(row.line)}</span>}
+      {showLine && <span className="row-line">No. {format(row.index)}</span>}
       {row.kind === 'unknown' ? (
         <span className="number-plain">
           <NumberText row={row} />
@@ -340,7 +340,7 @@ function RowHead({ row, open, onToggle, onFix, showLine = true }: RowHeadProps) 
         <button
           type="button"
           className="number-button"
-          data-line={row.line}
+          data-index={row.index}
           aria-expanded={open}
           onClick={() => onToggle(row)}
         >
@@ -351,7 +351,7 @@ function RowHead({ row, open, onToggle, onFix, showLine = true }: RowHeadProps) 
           <span className="sr-only">{open ? 'Hide parts' : 'Show parts'}</span>
         </button>
       )}
-      {row.duplicateOf !== null && <p className="dup">Same as line {format(row.duplicateOf)}</p>}
+      {row.duplicateOf !== null && <p className="dup">Same as number {format(row.duplicateOf)}</p>}
       {row.problems.length > 0 && (
         <ul className="problems">
           {row.problems.map((problem, i) => {
@@ -366,7 +366,7 @@ function RowHead({ row, open, onToggle, onFix, showLine = true }: RowHeadProps) 
                     type="button"
                     className="btn btn-small"
                     onClick={() => onFix(row, problem.fix!)}
-                    aria-label={`Fix line ${row.line}: change it to ${problem.fix}`}
+                    aria-label={`Fix number ${row.index}: change it to ${problem.fix}`}
                   >
                     Apply fix
                   </button>

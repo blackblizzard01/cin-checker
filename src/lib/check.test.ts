@@ -227,8 +227,24 @@ describe('checkInput', () => {
 
   it('keeps every row in input order', () => {
     const { rows } = checkInput('U72200TN2004PTC053982\nL17110MH1973PLC019786\nU72200TN2004PTC053982')
-    expect(rows.map((r) => r.line)).toEqual([1, 2, 3])
+    expect(rows.map((r) => r.index)).toEqual([1, 2, 3])
     expect(rows.map((r) => r.duplicateOf)).toEqual([null, null, 1])
+  })
+
+  it('numbers past blank lines with no gaps, so the last number matches the count', () => {
+    const { rows } = checkInput('U72200TN2004PTC053982\n\n\nL17110MH1973PLC019786\n\nU72200TN2004PTC053982')
+    expect(rows.map((r) => r.index)).toEqual([1, 2, 3])
+    expect(rows.map((r) => r.line)).toEqual([1, 4, 6])
+    expect(rows.at(-1)?.index).toBe(rows.length)
+  })
+
+  it('marks duplicates by number, not by line', () => {
+    const { rows } = checkInput('\n\nAAA-1234, BBB-2345\n\nbbb2345')
+    expect(rows.map((r) => [r.index, r.duplicateOf])).toEqual([
+      [1, null],
+      [2, null],
+      [3, 2],
+    ])
   })
 
   it('keeps script tags as plain text', () => {

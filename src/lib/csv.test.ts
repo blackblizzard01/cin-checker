@@ -6,7 +6,7 @@ describe('toCsv', () => {
   it('writes a header and one line per row', () => {
     const lines = toCsv(checkInput('L17110MH1973PLC019786\nAAA-1234').rows).split('\r\n')
     expect(lines[0]).toBe(
-      'Line,Number,Result,Problems,Suggested fix,Same as line,Company or LLP,Listed,State,Registrar,Year,' +
+      'No.,Number,Result,Problems,Suggested fix,Same as number,Company or LLP,Listed,State,Registrar,Year,' +
         'Company type,Industry code (NIC),State code,Type code,Registration number,As pasted',
     )
     expect(lines[1]).toBe(
@@ -24,9 +24,10 @@ describe('toCsv', () => {
     expect(line).toContain(',Invalid,Position 16 is the letter O. Did you mean zero?,L17110MH1973PLC019786,')
   })
 
-  it('marks duplicates', () => {
-    const line = toCsv(checkInput('AAA-1234\naaa1234').rows).split('\r\n')[2]
-    expect(line.startsWith('2,AAA-1234,Valid format,,,1,')).toBe(true)
+  it('numbers rows with no gaps and marks duplicates by number', () => {
+    const lines = toCsv(checkInput('AAA-1234\n\n\naaa1234').rows).split('\r\n')
+    expect(lines).toHaveLength(3)
+    expect(lines[2].startsWith('2,AAA-1234,Valid format,,,1,')).toBe(true)
   })
 
   it('stops Excel running formulas', () => {

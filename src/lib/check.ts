@@ -26,7 +26,9 @@ export interface Decoded {
 }
 
 export interface CheckResult {
-  line: number
+  index: number // what the page shows: 1, 2, 3… with no gaps
+  line: number // where it sits in the box, for fixes
+  column: number
   original: string
   cleaned: string
   display: string // LLPINs get their hyphen back
@@ -34,7 +36,7 @@ export interface CheckResult {
   verdict: Verdict
   problems: Problem[]
   decoded: Decoded
-  duplicateOf: number | null // line of the first copy of this number
+  duplicateOf: number | null // index of the first copy of this number
 }
 
 export interface CheckOutput {
@@ -71,12 +73,12 @@ const LISTED_PRIVATE =
 
 export function checkInput(text: string, currentYear = new Date().getFullYear()): CheckOutput {
   const { entries, truncated } = parseInput(text)
-  const firstLine = new Map<string, number>()
+  const firstIndex = new Map<string, number>()
 
   const rows = entries.map((entry): CheckResult => {
     const outcome = checkNumber(entry.cleaned, currentYear)
-    const duplicateOf = firstLine.get(entry.cleaned) ?? null
-    if (duplicateOf === null) firstLine.set(entry.cleaned, entry.line)
+    const duplicateOf = firstIndex.get(entry.cleaned) ?? null
+    if (duplicateOf === null) firstIndex.set(entry.cleaned, entry.index)
 
     return {
       ...entry,

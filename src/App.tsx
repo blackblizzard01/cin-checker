@@ -45,7 +45,7 @@ function App() {
   }
 
   function fix(row: CheckResult, corrected: string) {
-    update(applyFix(text, row.line, row.original, corrected), true)
+    update(applyFix(text, row.line, row.column, row.original, corrected), true)
   }
 
   return (
