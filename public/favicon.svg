@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Six blocks of different widths: a CIN split into its parts. -->
+  <rect width="32" height="32" rx="7" fill="#9A4DB3"/>
+  <g fill="#fff">
+    <rect x="5" y="10" width="3" height="12" rx="1"/>
+    <rect x="10" y="10" width="7" height="5" rx="1"/>
+    <rect x="19" y="10" width="8" height="5" rx="1"/>
+    <rect x="10" y="17" width="5" height="5" rx="1"/>
+    <rect x="17" y="17" width="4" height="5" rx="1"/>
+    <rect x="23" y="17" width="4" height="5" rx="1"/>
+  </g>
+</svg>
