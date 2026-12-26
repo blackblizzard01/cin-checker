@@ -39,10 +39,13 @@ export function InputPanel({ value, onChange, onExample, onClear, textareaRef }:
           autoCapitalize="characters"
           autoComplete="off"
           autoCorrect="off"
-          aria-describedby="privacy-note"
+          aria-describedby="paste-hint privacy-note"
         />
       </div>
-      <p id="privacy-note" className="note">
+      <p id="paste-hint" className="note">
+        You can paste a column straight from Excel.
+      </p>
+      <p id="privacy-note" className="note note-tight">
         Checked in your browser. Your list is not uploaded.
       </p>
     </div>

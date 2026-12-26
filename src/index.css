@@ -249,6 +249,10 @@ h1 {
   color: var(--muted);
 }
 
+.note-tight {
+  margin-top: 0;
+}
+
 /* Buttons */
 
 .btn {

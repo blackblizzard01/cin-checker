@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react'
 import type { CheckOutput, CheckResult, Verdict } from '../lib/check'
 import { toCsv, toTsv } from '../lib/csv'
 import { rowFields } from '../lib/fields'
+import { fixedList, hasFixes } from '../lib/fixes'
 import { MAX_ROWS } from '../lib/parse'
 import { Breakdown } from './Breakdown'
 import { NumberText } from './NumberText'
@@ -63,6 +64,28 @@ export function Results({ output, onFix }: Props) {
     }
   }
 
+  async function copyFixed() {
+    const { text, fixed } = fixedList(rows)
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyStatus(
+        `Copied ${format(rows.length)} ${rows.length === 1 ? 'number' : 'numbers'}. ` +
+          `${format(fixed)} ${fixed === 1 ? 'was' : 'were'} fixed.`,
+      )
+    } catch {
+      setCopyStatus('Copy did not work in this browser. Use Apply fix on each line instead.')
+    }
+  }
+
+  // The Apply fix button disappears once its problem is gone, which would drop keyboard
+  // focus to the top of the page. Move focus to that row's number instead.
+  function fixAndKeepFocus(row: CheckResult, fix: string) {
+    onFix(row, fix)
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLButtonElement>(`.number-button[data-line="${row.line}"]`)?.focus()
+    })
+  }
+
   function download() {
     // The byte-order mark makes Excel read the file as UTF-8.
     const blob = new Blob(['﻿' + toCsv(rows)], { type: 'text/csv;charset=utf-8' })
@@ -105,6 +128,11 @@ export function Results({ output, onFix }: Props) {
           ))}
         </div>
         <div className="actions">
+          {hasFixes(rows) && (
+            <button type="button" className="btn btn-outline" onClick={copyFixed}>
+              Copy fixed list
+            </button>
+          )}
           <button type="button" className="btn btn-outline" onClick={copy}>
             Copy
           </button>
@@ -136,9 +164,9 @@ export function Results({ output, onFix }: Props) {
       {visible.length === 0 ? (
         <p className="empty-filter">{NO_MATCHES[filter as Verdict]}</p>
       ) : wide ? (
-        <ResultTable rows={visible} isOpen={isOpen} onToggle={toggle} onFix={onFix} />
+        <ResultTable rows={visible} isOpen={isOpen} onToggle={toggle} onFix={fixAndKeepFocus} />
       ) : (
-        <ResultCards rows={visible} isOpen={isOpen} onToggle={toggle} onFix={onFix} />
+        <ResultCards rows={visible} isOpen={isOpen} onToggle={toggle} onFix={fixAndKeepFocus} />
       )}
 
       {filtered.length > limit && (
@@ -309,7 +337,13 @@ function RowHead({ row, open, onToggle, onFix, showLine = true }: RowHeadProps) 
           <NumberText row={row} />
         </span>
       ) : (
-        <button type="button" className="number-button" aria-expanded={open} onClick={() => onToggle(row)}>
+        <button
+          type="button"
+          className="number-button"
+          data-line={row.line}
+          aria-expanded={open}
+          onClick={() => onToggle(row)}
+        >
           <NumberText row={row} />
           <svg className="chevron" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
             <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
