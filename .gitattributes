@@ -1,0 +1,2 @@
+# Exported chats must stay exactly as exported: no line-ending conversion.
+ai-chats/** -text
